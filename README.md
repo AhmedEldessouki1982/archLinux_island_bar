@@ -365,3 +365,6 @@ MIT — see [LICENSE](LICENSE). © Ahmed Eldessouki.
 The prayer icon is Material Design Icons' `mosque` (U+F1827, Apache-2.0,
 Pictogrammers) as shipped in Nerd Fonts, the same codepoint Omarchy's azan
 plugin — `io.github.ahmadrun.prayer-times`, MIT — uses for its bar entry.
+
+### Environment overrides
+- `ISLAND_SKIP_SMOKE=1` skips only the headless smoke test in `scripts/check.sh` and prints a clear message naming the variable. All other checks still run.

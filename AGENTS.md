@@ -113,3 +113,6 @@ the change matters. Never commit `.pi/`, `.agents/`, `.codex/`, `*.bak`,
 - Pre-push hook: `scripts/hooks/pre-push` runs `scripts/check.sh` from the repo top level and exits non-zero to block the push if checks fail.
 - Enable it with `git config core.hooksPath scripts/hooks`.
 - It runs the shell smoke test and will restart the bar.
+
+### Environment overrides
+- `ISLAND_SKIP_SMOKE=1` skips only the smoke test in `scripts/check.sh` and prints a clear message naming the variable. All other checks still run.
