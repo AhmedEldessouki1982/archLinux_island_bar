@@ -31,8 +31,8 @@ A single morphing pill that expands on hover into a full status cluster, built w
 
 ## Development
 
-- Run `scripts/check.sh` before every commit (offline gate: qmllint, design-token rules, no shadows/effects/Animation.Infinite, health panel has no Timer, and a Wayland launch smoke test). The smoke test skips if there is no Wayland session or hyprctl cannot reach the compositor.
-- A pre-push hook (`scripts/hooks/pre-push`) runs `scripts/check.sh` from the repo top level and exits non-zero to block the push if checks fail. Enable it with `git config core.hooksPath scripts/hooks`. It runs the shell smoke test and will restart the bar.
+- Run `scripts/check.sh` before every commit (offline gate: qmllint, design-token rules, no shadows/effects/Animation.Infinite, health panel has no Timer, and a Wayland launch smoke test). The smoke test starts a second instance of the checkout (`quickshell -p "$PWD/island/shell.qml"`), does not touch the running bar, and is skipped with ISLAND_SKIP_SMOKE=1 or without a Wayland session.
+- A pre-push hook (`scripts/hooks/pre-push`) runs `scripts/check.sh` from the repo top level and exits non-zero to block the push if checks fail. Enable it with `git config core.hooksPath scripts/hooks`. It runs the shell smoke test as a second instance for about 6 seconds, which can briefly show a second island over the live one; it does not touch the live bar.
 
 ---
 
@@ -367,4 +367,4 @@ Pictogrammers) as shipped in Nerd Fonts, the same codepoint Omarchy's azan
 plugin — `io.github.ahmadrun.prayer-times`, MIT — uses for its bar entry.
 
 ### Environment overrides
-- `ISLAND_SKIP_SMOKE=1` skips only the headless smoke test in `scripts/check.sh` and prints a clear message naming the variable. All other checks still run.
+- `ISLAND_SKIP_SMOKE=1` skips only the smoke test in `scripts/check.sh` and prints a clear message naming the variable. All other checks still run.

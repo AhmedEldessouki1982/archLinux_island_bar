@@ -101,33 +101,70 @@ done
 [ "$fail" -eq 0 ] && pass "personal settings live in config/Config.qml"
 
 # --- 7. launch smoke test ------------------------------------------------------
+live_pids_before=$(pgrep -x quickshell || true)
+live_count_before=$(printf '%s\n' "$live_pids_before" | grep -c . || true)
+
 if [ -n "${ISLAND_SKIP_SMOKE:-}" ]; then
   note "launch smoke test skipped (ISLAND_SKIP_SMOKE set)"
+elif [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  note "launch smoke test skipped (no WAYLAND_DISPLAY; layer-shell needs a compositor)"
+elif ! command -v hyprctl >/dev/null 2>&1 || ! hyprctl -j monitors >/dev/null 2>&1; then
+  note "launch smoke test skipped (hyprctl cannot reach the compositor; layer-shell needs a compositor)"
 else
-  smoke_out=$(mktemp /tmp/opencode/island-smoke.XXXXXX)
-  # Headless load check - no live bar touched
-  if command -v timeout >/dev/null 2>&1 && command -v quickshell >/dev/null 2>&1; then
-    QT_QPA_PLATFORM=offscreen timeout 6 quickshell -p "$PWD/island/shell.qml" >"$smoke_out" 2>&1 || true
+  out=$(mktemp /tmp/opencode/island-smoke.XXXXXX)
+  note "starting second instance of checkout with quickshell -p \"$PWD/island/shell.qml\" (not touching live bar)"
+  setsid quickshell -p "$PWD/island/shell.qml" >"$out" 2>&1 &
+  pid=$!
+  loaded=0
+  failed=0
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    if [ -f "$out" ]; then
+      if grep -q "Configuration Loaded" "$out" 2>/dev/null; then
+        loaded=1
+        break
+      fi
+      # check for load failures
+      if tr -d '\r' < "$out" | sed 's/\x1b\[[0-9;]*[mK]//g' | grep -qE 'Failed to load configuration|Type .* unavailable|Property value set multiple times|is not a type|Cannot assign|Cannot find property|does not have a property|Unable to assign|No such file or directory.*\.qml'; then
+        failed=1
+        break
+      fi
+    fi
+    sleep 0.5
+  done
+  # stop only that PID
+  if kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    for i in 1 2 3 4 5 6; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.5
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+      kill -KILL "$pid" 2>/dev/null || true
+      sleep 0.5
+    fi
+  fi
+  wait "$pid" 2>/dev/null || true
+
+  # read captured output only
+  clean_out=$(tr -d '\r' < "$out" | sed 's/\x1b\[[0-9;]*[mK]//g')
+  # check failure lines (but ignore notification warn)
+  fail_lines=$(printf '%s\n' "$clean_out" | grep -v 'Could not register notification server' | grep -E 'Failed to load configuration|Type .* unavailable|Property value set multiple times|is not a type|Cannot assign|Cannot find property|does not have a property|Unable to assign|No such file or directory.*\.qml' || true)
+
+  if [ -n "$fail_lines" ]; then
+    printf '%s\n' "$fail_lines" | head -5 | sed 's/^/       /'
+    hard "launch smoke test: load/compile error in second instance (checkout $PWD/island/shell.qml)"
+  elif [ "$loaded" -ne 1 ]; then
+    hard "launch smoke test: neither 'Configuration Loaded' nor load failure appeared within 10 seconds (hang/failure)"
+  else
+    pass "launch smoke test passed (second instance started with setsid quickshell -p \"$PWD/island/shell.qml\", captured output only, only that PID killed)"
   fi
 
-  if [ -s "$smoke_out" ]; then
-    # Fail only on "Failed to load configuration" and QML load or compile errors
-    if grep -qE 'Failed to load configuration|Type .* unavailable|Property value set multiple times|is not a type|Cannot assign|Cannot find property|does not have a property|Unable to assign' "$smoke_out"; then
-      grep -E 'Failed to load configuration|Type .* unavailable|Property value set multiple times|is not a type|Cannot assign|Cannot find property|does not have a property|Unable to assign' "$smoke_out" | head -5 | sed 's/^/       /'
-      hard "headless smoke test failed (see captured output)"
-    else
-      pass "headless smoke test passed (checked $PWD/island/shell.qml with QT_QPA_PLATFORM=offscreen)"
-    fi
-  else
-    # Fallback: record running instance, never kill it
-    running_pids=$(pgrep -x quickshell || true)
-    running_count=$(printf '%s\n' "$running_pids" | grep -c . || true)
-    ps -o pid=,args= -C quickshell > "${smoke_out}.running" 2>&1 || true
-    note "recorded running instance info to ${smoke_out}.running (no live bar killed)"
-    pass "headless smoke test skipped (offscreen could not produce output); using safe fallback with checkout path -p"
-  fi
-  rm -f "$smoke_out" "${smoke_out}.running" 2>/dev/null || true
+  rm -f "$out" 2>/dev/null || true
 fi
+
+live_pids_after=$(pgrep -x quickshell || true)
+live_count_after=$(printf '%s\n' "$live_pids_after" | grep -c . || true)
+note "live PIDs before: $(echo $live_pids_before | tr '\n' ' ') | after: $(echo $live_pids_after | tr '\n' ' ')"
 
 echo
 if [ "$fail" -eq 0 ]; then
