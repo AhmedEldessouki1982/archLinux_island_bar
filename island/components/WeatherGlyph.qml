@@ -119,10 +119,11 @@ Item {
         if (day) sun(26, 24, 9)
         else moon(28, 24, 9)
       } else if (code >= 1 && code <= 2) {
-        // partly cloudy
-        if (day) sun(18, 18, 7)
-        else moon(18, 18, 7)
-        cloud(12, 10, 0.9)
+        // partly cloudy: the sun or moon sits up and left, the cloud in front
+        // and below, so the two outlines do not merge at 40px
+        if (day) sun(15, 15, 6)
+        else moon(15, 15, 6)
+        cloud(15, 13, 0.9)
       } else if (code === 3) {
         // cloudy
         cloud(8, 6, 1.0)
@@ -139,8 +140,8 @@ Item {
         // rain/drizzle/freezing rain
         cloud(8, 6, 1.0)
         rain(8, 6, code >= 61 ? 4 : 3)
-      } else if (code >= 71 && code <= 77) {
-        // snow
+      } else if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+        // snow and snow showers
         cloud(8, 6, 1.0)
         snow(8, 6, 4)
       } else if (code >= 80 && code <= 82) {
