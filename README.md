@@ -367,4 +367,5 @@ Pictogrammers) as shipped in Nerd Fonts, the same codepoint Omarchy's azan
 plugin — `io.github.ahmadrun.prayer-times`, MIT — uses for its bar entry.
 
 ### Environment overrides
+- Panels can be opened from a shell for screenshots: `quickshell ipc -p "$PWD/island/shell.qml" call panels toggleUsage` opens the OpenCode usage card, and `call panels toggleNotifications` opens the notification centre.
 - `ISLAND_SKIP_SMOKE=1` skips only the smoke test in `scripts/check.sh` and prints a clear message naming the variable. All other checks still run.

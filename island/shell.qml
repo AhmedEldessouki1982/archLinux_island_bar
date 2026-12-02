@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import "./modules"
@@ -205,6 +206,17 @@ PanelWindow {
 
     function onMoreClicked() {
       notificationCenter.open()
+    }
+  }
+
+  // Lets a shell command open a panel for a screenshot. The bar itself opens
+  // these by click, which a script cannot send.
+  IpcHandler {
+    target: "panels"
+    function toggleNotifications(): void { notificationCenter.toggle() }
+    function toggleUsage(): void {
+      if (opencodeUsagePopup.visible) opencodeUsagePopup.close()
+      else opencodeUsagePopup.open()
     }
   }
 }
