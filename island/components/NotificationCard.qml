@@ -135,7 +135,6 @@ Rectangle {
             visible: card.showTimestamp
             color: Theme.comment
             variant: "caption"
-            Layout.maximumWidth: parent.width
             elide: Text.ElideNone
           }
         }
@@ -144,11 +143,10 @@ Rectangle {
           text: card.summary
           color: Theme.foreground
           variant: "body"
-          elide: Text.ElideNone
+          elide: Text.ElideRight
           clip: true
           textFormat: Text.PlainText
           Layout.fillWidth: true
-          Layout.maximumWidth: parent.width
         }
 
         Txt {
@@ -162,7 +160,6 @@ Rectangle {
           textFormat: Text.PlainText
           visible: card.body !== ""
           Layout.fillWidth: true
-          Layout.maximumWidth: parent.width
         }
       }
 
