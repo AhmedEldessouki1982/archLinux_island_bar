@@ -426,7 +426,7 @@ Item {
       if (root.networkService && root.networkService.connected) {
         if (!root.haveTimes() && root.enabled && root.locationKey.length > 0) {
           root.retries = 0
-          root.armTimer.stop()
+          armTimer.stop()
           if (!root.fetchTimes()) {
             root.setTimer("retry", 1000)
           }
