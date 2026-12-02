@@ -49,8 +49,8 @@ PanelWindow {
   screen: {
     var screens = Quickshell.screens
     var prefs = Config.preferredScreens || []
-    for (var p = 0; p < prefs.length; p++) {
-      for (var i = 0; i < screens.length; i++) {
+    for (let p = 0; p < prefs.length; p++) {
+      for (let i = 0; i < screens.length; i++) {
         if (screens[i].name === prefs[p]) return screens[i]
       }
     }

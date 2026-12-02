@@ -234,7 +234,7 @@ Item {
           root.city = root._pendingCity
           root.tempC = t
           root.feelsLikeC = isFinite(feels) ? feels : t
-          var daily = obj.daily || ({})
+          let daily = obj.daily || ({})
           root.highC = daily.temperature_2m_max && daily.temperature_2m_max.length ? Number(daily.temperature_2m_max[0]) : t
           root.lowC = daily.temperature_2m_min && daily.temperature_2m_min.length ? Number(daily.temperature_2m_min[0]) : t
           root.weatherCode = w
