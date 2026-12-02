@@ -29,7 +29,7 @@ Item {
   // fetches instead of showing the old city's temperature.
   readonly property string wantedKey: Config.weatherCity.trim()
   readonly property double geoMaxAgeMs: 6 * 3600000
-  readonly property double cacheMaxAgeMs: 1800000
+  readonly property double cacheMaxAgeMs: 600000
 
   property string city: ""
   property real tempC: 0
