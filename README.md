@@ -125,7 +125,7 @@ yellow.
 | Memory | ≥ 60% | ≥ 78% | ≥ 90% | foreground |
 | Latency (`ping 8.8.8.8`) | ≥ 30 ms | ≥ 80 ms | ≥ 150 ms | foreground |
 | Disk use (ring) | ≥ 70% | ≥ 85% | ≥ 93% | green |
-| Battery | ≤ 35% | ≤ 20% | ≤ 10% | green while charging, else foreground |
+| Battery | ≤ 15% | — | ≤ 10% | green while charging, else foreground |
 
 Battery is the one metric that reads downward, and being plugged in does not
 mask a low level: 8% is red whether or not a charger is attached — charging

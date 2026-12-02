@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import "../config"
 
 // UPower verification on Quickshell 0.3.0 (unlike Quickshell.Services.Pipewire,
 // where PwNodeAudio.volume/.muted read 0 and PwLink.state is stuck):
@@ -130,5 +131,53 @@ Item {
   }
 
   onChargeLimitMonitoringChanged: if (root.chargeLimitMonitoring) root.refreshChargeLimit()
+
+  // Low-battery alerts, once per crossing. The first reading only sets the
+  // state, so a laptop that starts already low stays quiet until the next
+  // crossing. A level re-arms only after the battery climbs back above it by
+  // the re-arm margin; charging alone does not re-arm, or plugging in at 9%
+  // would alert again at once.
+  property bool _alertPrimed: false
+  property bool _lowFired: false
+  property bool _criticalFired: false
+
+  function evaluateBatteryAlerts() {
+    if (!root.battery) return
+    var c = root.capacity
+    if (!root._alertPrimed) {
+      root._alertPrimed = true
+      root._lowFired = c <= Theme.batteryLow
+      root._criticalFired = c <= Theme.batteryCritical
+      return
+    }
+    if (c >= Theme.batteryLow + Theme.batteryRearmMargin) root._lowFired = false
+    if (c >= Theme.batteryCritical + Theme.batteryRearmMargin) root._criticalFired = false
+    if (c <= Theme.batteryCritical && !root._criticalFired) {
+      root._criticalFired = true
+      root._lowFired = true
+      root.notifyBattery(c, "critical")
+    } else if (c <= Theme.batteryLow && !root._lowFired) {
+      root._lowFired = true
+      root.notifyBattery(c, "normal")
+    }
+  }
+
+  // Critical urgency is what lets the island show the alert through Do Not
+  // Disturb; normal urgency respects it. Same path as the prayer alarms.
+  function notifyBattery(level, urgency) {
+    notifyProc.command = ["notify-send", "-a", "Island", "-u", urgency,
+      "-t", urgency === "critical" ? "0" : "8000",
+      "Battery " + level + "%",
+      urgency === "critical" ? "Plug in now" : "Plug in soon"]
+    if (!notifyProc.running) notifyProc.running = true
+  }
+
+  Process {
+    id: notifyProc
+    running: false
+  }
+
+  onCapacityChanged: root.evaluateBatteryAlerts()
+  onBatteryChanged: root.evaluateBatteryAlerts()
 
 }

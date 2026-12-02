@@ -302,9 +302,11 @@ QtObject {
   readonly property int latencyWarning: 30
   readonly property int latencyHigh: 80
   readonly property int latencyCritical: 150
-  readonly property int batteryWarning: 35
-  readonly property int batteryLow: 20
+  readonly property int batteryLow: 15
   readonly property int batteryCritical: 10
+  // A low-battery alert re-arms once the level climbs this many points above
+  // its threshold, so a reading that hovers on the line does not re-alert.
+  readonly property int batteryRearmMargin: 2
   // Disk bands read a little tighter than the other telemetry: a nearly full
   // filesystem is a real problem well before 90%.
   readonly property int diskWarning: 70
@@ -349,13 +351,13 @@ QtObject {
     return "FAIR"
   }
 
-  // Battery reads downward: red at or below 10, orange to 20, yellow to 35.
-  // Being plugged in does not mask any of that — a phone on a weak charger at
-  // 8% is still an alarm — it only turns the healthy bands green.
+  // Battery reads downward: yellow at or below 15, red at or below 10. Above
+  // that it stays neutral. Being plugged in does not mask the low levels — a
+  // phone on a weak charger at 8% is still an alarm — it only turns the healthy
+  // level green.
   function batteryColor(value, charging) {
     if (value <= root.batteryCritical) return root.red
-    if (value <= root.batteryLow) return root.orange
-    if (value <= root.batteryWarning) return root.yellow
+    if (value <= root.batteryLow) return root.yellow
     return charging ? root.green : root.foreground
   }
 
