@@ -175,6 +175,9 @@ Item {
   Process {
     id: notifyProc
     running: false
+    onExited: (exitCode, exitStatus) => {
+      if (exitCode !== 0) console.log("battery alert: notify-send exited " + exitCode + " (is libnotify installed?)")
+    }
   }
 
   onCapacityChanged: root.evaluateBatteryAlerts()
